@@ -335,6 +335,30 @@ def test_block_bootstrap(objects, blocks, n_iteration, exclude_dims, circular, e
         assert result.shape == expected_shape
 
 
+def test_block_bootstrap_does_not_modify_input_list():
+    """Test that exclude_dims does not change the arrays in the caller's list"""
+    obs = xr.DataArray(np.random.rand(10, 5), dims=["time", "station"])
+    fcst = xr.DataArray(np.random.rand(10, 5, 3), dims=["time", "station", "member"])
+    arrays = [obs, fcst]
+    block_bootstrap(arrays, blocks={"time": 2}, n_iteration=3, exclude_dims=[[], ["member"]])
+    assert arrays[1].dims == ("time", "station", "member")
+    assert arrays[0] is obs
+    assert arrays[1] is fcst
+
+
+def test_block_bootstrap_dask_exclude_dims_multiple_batches(monkeypatch):
+    """Test exclude_dims works when dask input is bootstrapped in more than one batch"""
+    if dask == "Unavailable":  # pragma: no cover
+        pytest.skip("Dask unavailable, could not run test")  # pragma: no cover
+    # The array is one 0.76 MB chunk, so a 2 MB limit gives batches of 2 iterations
+    # and 3 iterations need 2 calls to _block_bootstrap
+    monkeypatch.setattr(block_bootstrap_module, "MAX_BATCH_SIZE_MB", 2)
+    fcst = xr.DataArray(np.random.rand(100, 100, 10), dims=["time", "station", "member"]).chunk()
+    result = block_bootstrap([fcst], blocks={"time": 2}, n_iteration=3, exclude_dims=[["member"]])
+    assert "member" in result.dims
+    assert result.sizes["iteration"] == 3
+
+
 dask_bb_scenarios = [[None, None, None, None, None, None]]
 if not dask == "Unavailable":
     dask_bb_scenarios = [
