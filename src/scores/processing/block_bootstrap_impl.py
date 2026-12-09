@@ -224,6 +224,9 @@ def _block_bootstrap(  # pylint: disable=too-many-locals
         raise ValueError(
             "exclude_dims should be a list of the same length as the number of arrays in array_list",
         )
+    # Copy so the renaming below does not change the caller's list, which
+    # block_bootstrap also reuses for each batch of iterations
+    array_list = array_list.copy()
     renames = []
     for i, (obj, exclude) in enumerate(zip(array_list, exclude_dims)):
         new_dim_list = tmp_coord_name(obj, count=len(exclude))
