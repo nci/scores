@@ -196,25 +196,25 @@ def crps_cdf(
     Given:
 
     - a predictive CDF `fcst` indexed at thresholds by variable x
-    - an observation in CDF form `obs_cdf` (i.e., :math:`\\text{obs_cdf}(x) = 0` if
+    - an observation in CDF form `obs_cdf` (i.e., :math:`\\mathrm{obs\\_cdf}(x) = 0` if
       :math:`x < \\text{obs}` and 1 if :math:`x >= \\text{obs}`)
     - a `threshold_weight` array indexed by variable x
 
     The threshold-weighted CRPS is given by:
 
-    - :math:`twCRPS = \\int_{-\\infty}^{\\infty}{[\\text{threshold_weight}(x) \\times
-      (\\text{fcst}(x) - \\text{obs_cdf}(x))^2]\\text{d}x}`, over all thresholds x.
-    - The usual CRPS is the threshold-weighted CRPS with :math:`\\text{threshold_weight}(x) = 1` for all x.
+    - :math:`twCRPS = \\int_{-\\infty}^{\\infty}{[\\mathrm{threshold\\_weight}(x) \\times
+      (\\text{fcst}(x) - \\mathrm{obs\\_cdf}(x))^2]\\text{d}x}`, over all thresholds x.
+    - The usual CRPS is the threshold-weighted CRPS with :math:`\\mathrm{threshold\\_weight}(x) = 1` for all x.
 
     This can be decomposed into an over-forecast penalty:
 
-    :math:`\\int_{-\\infty}^{\\infty}{[\\text{threshold_weight}(x) \\times \\text{fcst}(x) -
-    \\text{obs_cdf}(x))^2]\\text{d}x}`, over all thresholds x where x >= obs
+    :math:`\\int_{-\\infty}^{\\infty}{[\\mathrm{threshold\\_weight}(x) \\times \\text{fcst}(x) -
+    \\mathrm{obs\\_cdf}(x))^2]\\text{d}x}`, over all thresholds x where x >= obs
 
     and an under-forecast penalty:
 
-    :math:`\\int_{-\\infty}^{\\infty}{[\\text{threshold_weight}(x) \\times \\text{(fcst}(x) -
-    \\text{obs_cdf}(x)^2]\\text{d}x}`, over all thresholds x where x <= obs.
+    :math:`\\int_{-\\infty}^{\\infty}{[\\mathrm{threshold\\_weight}(x) \\times \\text{(fcst}(x) -
+    \\mathrm{obs\\_cdf}(x)^2]\\text{d}x}`, over all thresholds x where x <= obs.
 
     To obtain the components of the CRPS score, set ``include_components`` to ``True``.
 
