@@ -7,7 +7,7 @@ from typing import Optional
 import xarray as xr
 
 import scores.utils
-from scores.processing import aggregate
+from scores.processing import aggregate, broadcast_and_match_nan
 from scores.typing import FlexibleDimensionTypes, XarrayLike, all_same_xarraylike
 from scores.utils import check_weights
 
@@ -312,6 +312,8 @@ def spearmanr(
         - :math:`\\rho` is the Pearson correlation coefficient.
         - :math:`R` is the ranking operator.
 
+    NaN values are matched between `fcst` and `obs`.
+
     Args:
         fcst: Forecast or predicted variables.
         obs: Observed variables.
@@ -369,8 +371,11 @@ def spearmanr(
     reduce_dims = scores.utils.gather_dimensions(
         fcst.dims, obs.dims, reduce_dims=reduce_dims, preserve_dims=preserve_dims
     )
+
     if len(reduce_dims) == 0:
         raise ValueError("You cannot preserve all dimensions with spearmanr.")
+    # Need to match NaNs before ranking
+    fcst, obs = broadcast_and_match_nan(fcst, obs)
     tmp_dim = "".join(list(fcst.dims) + list(obs.dims))
     obs_stacked = obs.stack({tmp_dim: reduce_dims})
     fcst_stacked = fcst.stack({tmp_dim: reduce_dims})
