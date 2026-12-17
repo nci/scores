@@ -1,6 +1,41 @@
 # Release Notes (What's New)
 
-## Version 2.8.0 (September 5, 2026) 
+## Version 2.8.0 (Upcoming) 
+
+For a list of all changes in this release, see the [full changelog](https://github.com/nci/scores/compare/2.7.0...2.8.0). Below are the changes we think users may wish to be aware of.
+
+
+### Features
+
+- Add new score: Anomaly Correlation Coefficient: `scores.continuous.correlation.anomaly_correlation_coefficient`. See [PR #1133](https://github.com/nci/scores/pull/1133)
+
+### Deprecations
+### Bug Fixes
+
+- Block sizes were never checked against the length of their dimension. This is now done and a suitable warning or error raised as appropriate. See [PR #1153](https://github.com/nci/scores/pull/1153)
+- The previous implementation of isotonic regression did not calculate an exact empirical quantile. See [PR #1155](https://github.com/nci/scores/pull/1155)
+- The previous implementation of isotonic regression did not always output correct regression values when the observation array had an `int` dtype. See [PR #1153](https://github.com/nci/scores/pull/1155)
+- The previous implementation of isotonic regression did not correctly handle the case when the solver of a singleton is not the value of the singleton. See [PR #1156](https://github.com/nci/scores/pull/1156)
+
+### Documentation
+
+- Various fixes to API documentation renderings. See PRs [#1142](https://github.com/nci/scores/pull/1142), [#1148](https://github.com/nci/scores/pull/1148) and [#1161](https://github.com/nci/scores/pull/1161)
+
+- Add custom 404 page. See [PR #1136](https://github.com/nci/scores/pull/1136)
+
+### Internal Changes
+
+- `nse`, `kge` and `pbias` have been internally refactored and now reside in `hydro_impl.py`. See [PR #1157](https://github.com/nci/scores/pull/1157)
+
+### Contributors to this Release
+
+Tennessee Leeuwenburg ([@tennlee](https://github.com/tennlee)), Oisín M. Morrison ([@Oisin-M](https://github.com/Oisin-M)), Maree Carroll ([@mareecarroll](https://github.com/mareecarroll)), Nicholas Loveday ([@nicholasloveday](https://github.com/nicholasloveday)) and Stephanie Chong ([@Steph-Chong](https://github.com/Steph-Chong))
+
+
+\* indicates that this release contains their first contribution to `scores`.
+
+
+## Version 2.7.0 (September 5, 2026) 
 
 For a list of all changes in this release, see the [full changelog](https://github.com/nci/scores/compare/2.6.0...2.7.0). Below are the changes we think users may wish to be aware of.
 
