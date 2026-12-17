@@ -7,9 +7,17 @@ For a list of all changes in this release, see the [full changelog](https://gith
 
 ### Features
 
-- Add new score: Anomaly Correlation Coefficient: `scores.continuous.correlation.anomaly_correlation_coefficient`. See [PR #1133](https://github.com/nci/scores/pull/1133)
+- Add new score: Anomaly Correlation Coefficient: `scores.continuous.correlation.anomaly_correlation_coefficient`. See [PR #1133](https://github.com/nci/scores/pull/1133).
+- Add new score: Diebold Mariano 1D: `scores.stats.statistical_tests.diebold_mariano_1d`. See PR [#1116](https://github.com/nci/scores/pull/1116).
 
 ### Deprecations
+
+- *This deprecation was first introduced in Version 2.5.0.* Support for `include_components` will be removed from threshold-weighted continuous ranked probability score (twCRPS) functions in a future version of `scores`. It is very likely to be removed in the next release. The `scores` development team believe using `include_components=True` may lead to misleading results when used with twCRPS functions.  As such, the following are now deprecated:
+    - support for `include_components` in `scores.probability.tw_crps_for_ensemble`, 
+    - support for `include_components` in `scores.probability.tail_tw_crps_for_ensemble` and
+    - support for `include_components` in `scores.probability.interval_tw_crps_for_ensemble`.  
+    See [PR #991](https://github.com/nci/scores/pull/991). 
+
 ### Bug Fixes
 
 - Block sizes were never checked against the length of their dimension. This is now done and a suitable warning or error raised as appropriate. See [PR #1153](https://github.com/nci/scores/pull/1153).
@@ -31,11 +39,12 @@ For a list of all changes in this release, see the [full changelog](https://gith
 - `nse`, `kge` and `pbias` have been internally refactored and now reside in `hydro_impl.py`. See [PR #1157](https://github.com/nci/scores/pull/1157)
 - CRPS was refactored internally (no tests changed). This refactor is a step towards towards adding the energy score (ES) and variogram score (VS) for ensembles. See PR [1162](https://github.com/nci/scores/pull/1162).
 - The version of 'ty' was pinned to improve consistency between developers and CI/CD. See PR [1164](https://github.com/nci/scores/pull/1164).
+- Various additional `ty` checks were included. See PR [#1117](https://github.com/nci/scores/pull/1117).
 - Python 3.15 is now included in the test matrix. See PR [1168](https://github.com/nci/scores/pull/1168).
 
 ### Contributors to this Release
 
-Tennessee Leeuwenburg ([@tennlee](https://github.com/tennlee)), Oisín M. Morrison ([@Oisin-M](https://github.com/Oisin-M)), Maree Carroll ([@mareecarroll](https://github.com/mareecarroll)), Nicholas Loveday ([@nicholasloveday](https://github.com/nicholasloveday)) and Stephanie Chong ([@Steph-Chong](https://github.com/Steph-Chong))
+John Sides* ([@jseiden12](https://github.com/jseiden12)), Tennessee Leeuwenburg ([@tennlee](https://github.com/tennlee)), Oisín M. Morrison ([@Oisin-M](https://github.com/Oisin-M)), Maree Carroll ([@mareecarroll](https://github.com/mareecarroll)), Nicholas Loveday ([@nicholasloveday](https://github.com/nicholasloveday)) and Stephanie Chong ([@Steph-Chong](https://github.com/Steph-Chong))
 
 
 \* indicates that this release contains their first contribution to `scores`.
