@@ -1,6 +1,56 @@
 # Release Notes (What's New)
 
-## Version 2.8.0 (September 5, 2026) 
+## Version 2.8.0 (Upcoming) 
+
+For a list of all changes in this release, see the [full changelog](https://github.com/nci/scores/compare/2.7.0...2.8.0). Below are the changes we think users may wish to be aware of.
+
+
+### Features
+
+- Add new score: Anomaly Correlation Coefficient: `scores.continuous.correlation.anomaly_correlation_coefficient`. See [PR #1133](https://github.com/nci/scores/pull/1133).
+- Add new score: Diebold Mariano 1D: `scores.stats.statistical_tests.diebold_mariano_1d`. See PR [#1116](https://github.com/nci/scores/pull/1116).
+
+### Deprecations
+
+- *This deprecation was first introduced in Version 2.5.0.* Support for `include_components` will be removed from threshold-weighted continuous ranked probability score (twCRPS) functions in a future version of `scores`. It is very likely to be removed in the next release. The `scores` development team believe using `include_components=True` may lead to misleading results when used with twCRPS functions.  As such, the following are now deprecated:
+    - support for `include_components` in `scores.probability.tw_crps_for_ensemble`, 
+    - support for `include_components` in `scores.probability.tail_tw_crps_for_ensemble` and
+    - support for `include_components` in `scores.probability.interval_tw_crps_for_ensemble`.  
+    See [PR #991](https://github.com/nci/scores/pull/991). 
+
+### Bug Fixes
+
+- Block sizes were never checked against the length of their dimension. This is now done and a suitable warning or error raised as appropriate. See [PR #1153](https://github.com/nci/scores/pull/1153).
+- The previous implementation of isotonic regression did not calculate an exact empirical quantile. See [PR #1155](https://github.com/nci/scores/pull/1155).
+- The previous implementation of isotonic regression did not always output correct regression values when the observation array had an `int` dtype. See [PR #1153](https://github.com/nci/scores/pull/1155).
+- The previous implementation of isotonic regression did not correctly handle the case when the solver of a singleton is not the value of the singleton. See [PR #1156](https://github.com/nci/scores/pull/1156).
+- If presented with `fcst` and `obs` with no events in either, FSS will now calculate NaNs rather than 0. See PR [#1172](https://github.com/nci/scores/pull/1172).
+- `scores.processing.block_bootstrap` could in some cases modify dimension names in-place on the input arrays. This no longer occurs. See PR [1178](https://github.com/nci/scores/pull/1178).
+- `scores.continuous.correlation.spearmanr` could produce incorrect results if there were mismatching NaN values across the fcst and obs arrays. This no longer occurs. See PR [#1180](https://github.com/nci/scores/pull/1180).
+
+### Documentation
+
+- Various fixes to API documentation renderings. See PRs [#1142](https://github.com/nci/scores/pull/1142), [#1148](https://github.com/nci/scores/pull/1148) and [#1161](https://github.com/nci/scores/pull/1161)
+
+- Add custom 404 page. See [PR #1136](https://github.com/nci/scores/pull/1136)
+
+### Internal Changes
+
+- `nse`, `kge` and `pbias` have been internally refactored and now reside in `hydro_impl.py`. See [PR #1157](https://github.com/nci/scores/pull/1157)
+- CRPS was refactored internally (no tests changed). This refactor is a step towards towards adding the energy score (ES) and variogram score (VS) for ensembles. See PR [1162](https://github.com/nci/scores/pull/1162).
+- The version of 'ty' was pinned to improve consistency between developers and CI/CD. See PR [1164](https://github.com/nci/scores/pull/1164).
+- Various additional `ty` checks were included. See PR [#1117](https://github.com/nci/scores/pull/1117).
+- Python 3.15 is now included in the test matrix. See PR [1168](https://github.com/nci/scores/pull/1168).
+
+### Contributors to this Release
+
+John Sides* ([@jseiden12](https://github.com/jseiden12)), Robert J. Taggart ([@rob-taggart](https://github.com/rob-taggart)), Nicholas Loveday ([@nicholasloveday](https://github.com/nicholasloveday)), Tennessee Leeuwenburg ([@tennlee](https://github.com/tennlee)), Oisín M. Morrison ([@Oisin-M](https://github.com/Oisin-M)), Thomas C. Pagano ([@thomaspagano](https://github.com/thomaspagano)), Maree Carroll ([@mareecarroll](https://github.com/mareecarroll)), John Sharples ([@John-Sharples](https://github.com/John-Sharples) and Stephanie Chong ([@Steph-Chong](https://github.com/Steph-Chong))
+
+
+\* indicates that this release contains their first contribution to `scores`.
+
+
+## Version 2.7.0 (September 5, 2026) 
 
 For a list of all changes in this release, see the [full changelog](https://github.com/nci/scores/compare/2.6.0...2.7.0). Below are the changes we think users may wish to be aware of.
 
