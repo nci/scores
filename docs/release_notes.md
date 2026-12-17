@@ -44,7 +44,7 @@ For a list of all changes in this release, see the [full changelog](https://gith
 
 ### Contributors to this Release
 
-John Sides* ([@jseiden12](https://github.com/jseiden12)), Tennessee Leeuwenburg ([@tennlee](https://github.com/tennlee)), Oisín M. Morrison ([@Oisin-M](https://github.com/Oisin-M)), Maree Carroll ([@mareecarroll](https://github.com/mareecarroll)), Nicholas Loveday ([@nicholasloveday](https://github.com/nicholasloveday)) and Stephanie Chong ([@Steph-Chong](https://github.com/Steph-Chong))
+John Sides* ([@jseiden12](https://github.com/jseiden12)), Robert J. Taggart ([@rob-taggart](https://github.com/rob-taggart)), Nicholas Loveday ([@nicholasloveday](https://github.com/nicholasloveday)), Tennessee Leeuwenburg ([@tennlee](https://github.com/tennlee)), Oisín M. Morrison ([@Oisin-M](https://github.com/Oisin-M)), Thomas C. Pagano ([@thomaspagano](https://github.com/thomaspagano)), Maree Carroll ([@mareecarroll](https://github.com/mareecarroll)), John Sharples ([@John-Sharples](https://github.com/John-Sharples) and Stephanie Chong ([@Steph-Chong](https://github.com/Steph-Chong))
 
 
 \* indicates that this release contains their first contribution to `scores`.
