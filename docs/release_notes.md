@@ -16,6 +16,9 @@ For a list of all changes in this release, see the [full changelog](https://gith
 - The previous implementation of isotonic regression did not calculate an exact empirical quantile. See [PR #1155](https://github.com/nci/scores/pull/1155).
 - The previous implementation of isotonic regression did not always output correct regression values when the observation array had an `int` dtype. See [PR #1153](https://github.com/nci/scores/pull/1155).
 - The previous implementation of isotonic regression did not correctly handle the case when the solver of a singleton is not the value of the singleton. See [PR #1156](https://github.com/nci/scores/pull/1156).
+- If presented with `fcst` and `obs` with no events in either, FSS will now calculate NaNs rather than 0. See PR [#1172](https://github.com/nci/scores/pull/1172).
+- `scores.processing.block_bootstrap` could in some cases modify dimension names in-place on the input arrays. This no longer occurs. See PR [1178](https://github.com/nci/scores/pull/1178).
+- `scores.continuous.correlation.spearmanr` could produce incorrect results if there were mismatching NaN values across the fcst and obs arrays. This no longer occurs. See PR [#1180](https://github.com/nci/scores/pull/1180).
 
 ### Documentation
 
