@@ -12,10 +12,10 @@ For a list of all changes in this release, see the [full changelog](https://gith
 ### Deprecations
 ### Bug Fixes
 
-- Block sizes were never checked against the length of their dimension. This is now done and a suitable warning or error raised as appropriate. See [PR #1153](https://github.com/nci/scores/pull/1153)
-- The previous implementation of isotonic regression did not calculate an exact empirical quantile. See [PR #1155](https://github.com/nci/scores/pull/1155)
-- The previous implementation of isotonic regression did not always output correct regression values when the observation array had an `int` dtype. See [PR #1153](https://github.com/nci/scores/pull/1155)
-- The previous implementation of isotonic regression did not correctly handle the case when the solver of a singleton is not the value of the singleton. See [PR #1156](https://github.com/nci/scores/pull/1156)
+- Block sizes were never checked against the length of their dimension. This is now done and a suitable warning or error raised as appropriate. See [PR #1153](https://github.com/nci/scores/pull/1153).
+- The previous implementation of isotonic regression did not calculate an exact empirical quantile. See [PR #1155](https://github.com/nci/scores/pull/1155).
+- The previous implementation of isotonic regression did not always output correct regression values when the observation array had an `int` dtype. See [PR #1153](https://github.com/nci/scores/pull/1155).
+- The previous implementation of isotonic regression did not correctly handle the case when the solver of a singleton is not the value of the singleton. See [PR #1156](https://github.com/nci/scores/pull/1156).
 
 ### Documentation
 
@@ -26,6 +26,9 @@ For a list of all changes in this release, see the [full changelog](https://gith
 ### Internal Changes
 
 - `nse`, `kge` and `pbias` have been internally refactored and now reside in `hydro_impl.py`. See [PR #1157](https://github.com/nci/scores/pull/1157)
+- CRPS was refactored internally (no tests changed). This refactor is a step towards towards adding the energy score (ES) and variogram score (VS) for ensembles. See PR [1162](https://github.com/nci/scores/pull/1162).
+- The version of 'ty' was pinned to improve consistency between developers and CI/CD. See PR [1164](https://github.com/nci/scores/pull/1164).
+- Python 3.15 is now included in the test matrix. See PR [1168](https://github.com/nci/scores/pull/1168).
 
 ### Contributors to this Release
 
