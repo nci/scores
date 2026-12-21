@@ -620,10 +620,10 @@ It is divided into the following sections: [continuous](#continuous), [probabili
   - [Tutorial](project:./tutorials/Energy_Budgets.md)
   - [Taylor (2011)](https://doi.org/10.1007/978-3-642-11640-7_12)
 * - Scalar Field Power Spectra
-  - [API](api.md#scores.dynamics.power_spectra_scalar)
+  - [API](api.md#scores.dynamics.zonal_power_spectra_scalar)
   - [Tutorial](project:./tutorials/Power_Spectra.md)
 * - Vector Field Power Spectra
-  - [API](api.md#scores.dynamics.power_spectra_vector)
+  - [API](api.md#scores.dynamics.zonal_power_spectra_vector)
   - [Tutorial](project:./tutorials/Power_Spectra.md)
   - [Durran et al. (2017)](https://doi.org/10.1175/MWR-D-17-0056.1)
 ```

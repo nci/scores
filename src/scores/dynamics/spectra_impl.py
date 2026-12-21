@@ -151,7 +151,7 @@ def _frequency_with_latitude(latitude, latitude_name, n_lon, L, rad_earth):
     return freq_2d
 
 
-def power_spectra_scalar(
+def zonal_power_spectra_scalar(
     data: xr.Dataset | xr.DataArray,
     *,
     reduce_vertical: bool = False,
@@ -276,7 +276,7 @@ def power_spectra_scalar(
         return ds
 
 
-def power_spectra_vector(
+def zonal_power_spectra_vector(
     data: xr.Dataset | xr.DataArray,
     *,
     reduce_vertical: bool = False,

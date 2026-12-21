@@ -24,8 +24,8 @@ from scores.dynamics.budgets_utils import (
     _scaled_rfft_squared,
 )
 from scores.dynamics.spectra_impl import (
-    power_spectra_scalar,
-    power_spectra_vector,
+    zonal_power_spectra_scalar,
+    zonal_power_spectra_vector,
 )
 
 
@@ -651,14 +651,14 @@ def test_spectra(
         w = np.zeros((nt, nlev, nlat, nlon))
         w[:, :, :, :] = custom_field_func(lat3d, lon3d, lev3d, latitude)
         ds["w"] = (["time", "level", "latitude", "longitude"], w)
-        spectra = power_spectra_scalar(
+        spectra = zonal_power_spectra_scalar(
             ds,
             reduce_vertical=reduce_vertical,
             reduce_time=reduce_time,
             scalar_field_name="w",
         )
     else:
-        spectra = power_spectra_vector(
+        spectra = zonal_power_spectra_vector(
             ds,
             reduce_vertical=reduce_vertical,
             reduce_time=reduce_time,
@@ -704,7 +704,7 @@ def test_spectra_dask():
         },
     )
 
-    spectra = power_spectra_vector(ds.chunk(), reduce_vertical=True, reduce_time=True).chunk()
+    spectra = zonal_power_spectra_vector(ds.chunk(), reduce_vertical=True, reduce_time=True).chunk()
     assert isinstance(spectra["amplitude_squared"].data, dask.array.Array)
     spectra = spectra.compute()
     assert isinstance(spectra["amplitude_squared"].data, (np.ndarray, np.generic))
@@ -746,7 +746,7 @@ def test_spectra_filter_width_error():
     )
 
     with pytest.raises(ValueError, match="The zonal_filter_width is: 0.55, must be < 0.5."):
-        power_spectra_vector(ds, zonal_filter_width=0.55)
+        zonal_power_spectra_vector(ds, zonal_filter_width=0.55)
 
 
 def test_spectra_vector_with_vertical_weights():
@@ -832,7 +832,7 @@ def test_spectra_vector_with_vertical_weights():
     dp = 100.0 * dp / STANDARD_CONSTANTS.GRAVITY
     dp = dp / np.sum(dp)
 
-    spectra = power_spectra_vector(ds, reduce_vertical=True, reduce_time=True, vertical_weights=dp)
+    spectra = zonal_power_spectra_vector(ds, reduce_vertical=True, reduce_time=True, vertical_weights=dp)
 
     xr.testing.assert_allclose(xr.DataArray(spectra["amplitude_squared"].data), expected, atol=1.0e-6)
 
@@ -872,7 +872,7 @@ def test_spectra_vector_with_nan_u():
     )
 
     with pytest.raises(ValueError, match="NaN value found in field: u."):
-        power_spectra_vector(ds, reduce_vertical=True, reduce_time=True)
+        zonal_power_spectra_vector(ds, reduce_vertical=True, reduce_time=True)
 
 
 def test_spectra_vector_with_nan_v():
@@ -910,7 +910,7 @@ def test_spectra_vector_with_nan_v():
     )
 
     with pytest.raises(ValueError, match="NaN value found in field: v."):
-        power_spectra_vector(ds, reduce_vertical=True, reduce_time=True)
+        zonal_power_spectra_vector(ds, reduce_vertical=True, reduce_time=True)
 
 
 def test_spectra_vector_with_vertical_weights_error():
@@ -951,7 +951,7 @@ def test_spectra_vector_with_vertical_weights_error():
     with pytest.raises(
         IndexError, match="Length of supplied vertical weights array: 4 does not match length of level: 3."
     ):
-        power_spectra_vector(ds, reduce_vertical=True, reduce_time=True, vertical_weights=dp)
+        zonal_power_spectra_vector(ds, reduce_vertical=True, reduce_time=True, vertical_weights=dp)
 
 
 def test_spectra_scalar_with_vertical_weights():
@@ -1040,7 +1040,7 @@ def test_spectra_scalar_with_vertical_weights():
     dp = 100.0 * dp / STANDARD_CONSTANTS.GRAVITY
     dp = dp / np.sum(dp)
 
-    spectra = power_spectra_scalar(
+    spectra = zonal_power_spectra_scalar(
         ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w", vertical_weights=dp
     )
 
@@ -1088,7 +1088,7 @@ def test_spectra_scalar_with_vertical_weights_error():
     with pytest.raises(
         IndexError, match="Length of supplied vertical weights array: 4 does not match length of level: 3."
     ):
-        power_spectra_scalar(ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w", vertical_weights=dp)
+        zonal_power_spectra_scalar(ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w", vertical_weights=dp)
 
 
 def test_spectra_scalar_with_nan():
@@ -1129,7 +1129,7 @@ def test_spectra_scalar_with_nan():
     )
 
     with pytest.raises(ValueError, match="NaN value found in field: w."):
-        power_spectra_scalar(ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w")
+        zonal_power_spectra_scalar(ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w")
 
 
 def test_spectra_scalar_with_domain_error():
@@ -1169,7 +1169,7 @@ def test_spectra_scalar_with_domain_error():
     )
 
     with pytest.raises(ValueError, match="Zonal domain size: 400.0 > 360.0 degrees, must be <= 360.0 degrees."):
-        power_spectra_scalar(ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w")
+        zonal_power_spectra_scalar(ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w")
 
 
 def test_spectra_spherical_harmonic_vector():
@@ -1208,7 +1208,7 @@ def test_spectra_spherical_harmonic_vector():
     with pytest.raises(
         NotImplementedError, match="Support for spherical harmonic transform spectra has not been implemented yet."
     ):
-        power_spectra_vector(ds, spherical_harmonic=True)
+        zonal_power_spectra_vector(ds, spherical_harmonic=True)
 
 
 def test_spectra_spherical_harmonic_scalar():
@@ -1250,7 +1250,7 @@ def test_spectra_spherical_harmonic_scalar():
     with pytest.raises(
         NotImplementedError, match="Support for spherical harmonic transform spectra has not been implemented yet."
     ):
-        power_spectra_scalar(ds, spherical_harmonic=True)
+        zonal_power_spectra_scalar(ds, spherical_harmonic=True)
 
 
 def test_spectra_scalar_with_ensemble_averaging():
@@ -1338,7 +1338,7 @@ def test_spectra_scalar_with_ensemble_averaging():
         },
     )
 
-    spectra = power_spectra_scalar(
+    spectra = zonal_power_spectra_scalar(
         ds, reduce_vertical=True, reduce_time=True, reduce_ensemble=True, scalar_field_name="w"
     )
 
@@ -1470,7 +1470,7 @@ def test_spectra_scalar_with_ensemble_no_averaging():
         },
     )
 
-    spectra = power_spectra_scalar(
+    spectra = zonal_power_spectra_scalar(
         ds, reduce_vertical=True, reduce_time=True, reduce_ensemble=False, scalar_field_name="w"
     )
 
