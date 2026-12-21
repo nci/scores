@@ -8,11 +8,6 @@ try:
 except:  # noqa: E722 allow bare except here # pylint: disable=bare-except  # pragma: no cover
     dask = "Unavailable"  # pylint: disable=invalid-name  # pragma: no cover
 
-try:
-    import pyshtools as pysh
-except:  # noqa: E722 allow bare except here # pylint: disable=bare-except  # pragma: no cover
-    pysh = "Unavailable"  # pylint: disable=invalid-name  # pragma: no cover
-
 
 import numpy as np
 import pandas as pd
@@ -1088,7 +1083,9 @@ def test_spectra_scalar_with_vertical_weights_error():
     with pytest.raises(
         IndexError, match="Length of supplied vertical weights array: 4 does not match length of level: 3."
     ):
-        zonal_power_spectra_scalar(ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w", vertical_weights=dp)
+        zonal_power_spectra_scalar(
+            ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w", vertical_weights=dp
+        )
 
 
 def test_spectra_scalar_with_nan():
