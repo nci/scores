@@ -271,6 +271,16 @@ def test_spearman_correlation_dataset(fcst_ds, obs_ds, reduce_dims, preserve_dim
     assert set(result.data_vars) == set(fcst_ds.data_vars)
 
 
+def test_spearman_nans():
+    """
+    Tests continuous.correlation.spearmanr with NaN values.
+    """
+    da1 = xr.DataArray([1.0, 2.0, 2.0, np.nan, 0.0], dims=["x"])
+    da2 = xr.DataArray([4.0, np.nan, 2.0, 1.0, 0.0], dims=["x"])
+    result = spearmanr(da1, da2)
+    xr.testing.assert_allclose(result, xr.DataArray(0.5))
+
+
 ACC_FCST_ANOMALIES = xr.DataArray(
     [[1.0, 2.0, 3.0, 4.0, np.nan], [2.0, 0.0, -2.0, -4.0, 1]],
     dims=("station", "time"),
