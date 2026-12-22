@@ -39,6 +39,29 @@ def roc(  # pylint: disable=too-many-arguments
     The AUC is the probability that the forecast probability of a random event is higher
     than the forecast probability of a random non-event.
 
+    For each threshold :math:`t`, the probability of detection (POD) and the probability
+    of false detection (POFD) are:
+
+    .. math::
+        \\text{POD}(t) = \\frac{\\sum_{i : y_i = 1} w_i \\, \\mathbb{1}\\{x_i \\geq t\\}}{\\sum_{i : y_i = 1} w_i}
+
+    .. math::
+        \\text{POFD}(t) = \\frac{\\sum_{i : y_i = 0} w_i \\, \\mathbb{1}\\{x_i \\geq t\\}}{\\sum_{i : y_i = 0} w_i}
+
+    The ROC curve is the set of points :math:`(\\text{POFD}(t_k), \\text{POD}(t_k))` for the
+    increasing thresholds :math:`t_1 < t_2 < \\dots < t_K`. The AUC is calculated with the
+    trapezoidal rule:
+
+    .. math::
+        \\text{AUC} = \\sum_{k=1}^{K-1} \\left(\\text{POFD}(t_k) - \\text{POFD}(t_{k+1})\\right)
+        \\frac{\\text{POD}(t_k) + \\text{POD}(t_{k+1})}{2}
+
+    where
+        - :math:`x_i` is the :math:`i`-th forecast probability
+        - :math:`y_i` is the observation (1 for an event, 0 for a non-event)
+        - :math:`w_i` is the weight (:math:`w_i = 1` if ``weights`` is ``None``)
+        - :math:`\\mathbb{1}\\{\\cdot\\}` is 1 if the condition is true and 0 otherwise
+
     Args:
         fcst: An array of probabilistic forecasts for a binary event in the range [0, 1].
         obs: An array of binary values where 1 is an event and 0 is a non-event.
