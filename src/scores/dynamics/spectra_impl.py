@@ -24,13 +24,13 @@ def _zonal_filter(
     width L spanning theta_l to theta_r the filter value is 0 at the zonal domain endpoints (theta_l and theta_r) and
     1 at theta_l + L/zonal_filter_width and theta_r - L/zonal_filter_width, with theta_l < theta_r.
     """
-    epsilon = 1.0e-6
     n_lon = len(_data[longitude_name])
     theta_l = np.min(_data[longitude_name].values)
     theta_r = np.max(_data[longitude_name].values)
     L_theta = theta_r - theta_l
     d_theta = L_theta / (n_lon - 1)
     L = n_lon * d_theta
+    epsilon = 1.0e-3 * d_theta
     if L > 360.0 + epsilon:
         error_msg = ValueError(f"Zonal domain size: {L} > 360.0 degrees, must be <= 360.0 degrees.")
         raise error_msg

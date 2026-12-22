@@ -77,7 +77,6 @@ def omega(phi, theta, p, phi1d):
     mask2 = phi1d > -1.0e-6
     mask3 = phi1d < +1.0e-6
     mask2 = np.logical_and(mask2, mask3)
-    np.savetxt("shape.txt", phi.shape)
     _w[:, mask2, :] = 3.0 * np.cos(3.0 * np.pi * theta[:, mask2, :] / 90.0) + 4.0 * np.sin(
         3.0 * np.pi * theta[:, mask2, :] / 90.0
     )
@@ -1472,3 +1471,87 @@ def test_spectra_scalar_with_ensemble_no_averaging():
     )
 
     xr.testing.assert_allclose(xr.DataArray(spectra["amplitude_squared"].data), expected, atol=1.0e-6)
+
+
+def test_spectra_scalar_frequencies():
+    time = pd.date_range("2025-01-01", periods=1)
+    level = np.array([200, 800, 1000])
+    longitude = np.arange(0.0, 180.0, 10)
+    latitude = np.array([-60.0, 0.0, 60.0])
+
+    expected = xr.DataArray(
+        np.array(
+            [
+                [
+                    0.000000e00,
+                    9.992117e-08,
+                    1.998423e-07,
+                    2.997635e-07,
+                    3.996847e-07,
+                    4.996059e-07,
+                    5.995270e-07,
+                    6.994482e-07,
+                    7.993694e-07,
+                    8.992906e-07,
+                ],
+                [
+                    0.000000e00,
+                    4.996059e-08,
+                    9.992117e-08,
+                    1.498818e-07,
+                    1.998423e-07,
+                    2.498029e-07,
+                    2.997635e-07,
+                    3.497241e-07,
+                    3.996847e-07,
+                    4.496453e-07,
+                ],
+                [
+                    0.000000e00,
+                    9.992117e-08,
+                    1.998423e-07,
+                    2.997635e-07,
+                    3.996847e-07,
+                    4.996059e-07,
+                    5.995270e-07,
+                    6.994482e-07,
+                    7.993694e-07,
+                    8.992906e-07,
+                ],
+            ],
+        )
+    )
+
+    nt = len(time)
+    nlev = len(level)
+    nlat = len(latitude)
+    nlon = len(longitude)
+
+    u = np.zeros((nt, nlev, nlat, nlon))
+    v = np.zeros((nt, nlev, nlat, nlon))
+    w = np.zeros((nt, nlev, nlat, nlon))
+
+    lon2d, lat2d = np.meshgrid(longitude, latitude)
+    lev3d, lat3d, lon3d = np.meshgrid(level, latitude, longitude, indexing="ij")
+
+    u[:, :, :, :] = ux(lat3d, lon3d, lev3d, latitude)
+    v[:, :, :, :] = uy(lat3d, lon3d, lev3d, latitude)
+    w[:, :, :, :] = omega(lat3d, lon3d, lev3d, latitude)
+
+    ds = xr.Dataset(
+        data_vars={
+            "u": (["time", "level", "latitude", "longitude"], u),
+            "v": (["time", "level", "latitude", "longitude"], v),
+            "w": (["time", "level", "latitude", "longitude"], w),
+        },
+        coords={
+            "time": time,
+            "level": level,
+            "latitude": latitude,
+            "longitude": longitude,
+        },
+    )
+
+    spectra = zonal_power_spectra_scalar(ds, reduce_vertical=True, reduce_time=True, scalar_field_name="w")
+
+    xr.testing.assert_allclose(xr.DataArray(spectra["frequency"].data), expected, atol=1.0e-6)
