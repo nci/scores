@@ -8,7 +8,7 @@ For a list of all changes in this release, see the [full changelog](https://gith
 ### Features
 
 - Add new score: Anomaly Correlation Coefficient: `scores.continuous.correlation.anomaly_correlation_coefficient`. See [PR #1133](https://github.com/nci/scores/pull/1133).
-- Add new score: Diebold Mariano 1D: `scores.stats.statistical_tests.diebold_mariano_1d`. See PR [#1116](https://github.com/nci/scores/pull/1116).
+- Add new statistical test: Diebold Mariano 1D: `scores.stats.statistical_tests.diebold_mariano_1d`. See PR [#1116](https://github.com/nci/scores/pull/1116).
 
 ### Deprecations
 
