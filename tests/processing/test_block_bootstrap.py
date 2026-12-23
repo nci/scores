@@ -9,6 +9,7 @@ except:  # noqa: E722 allow bare except here  # pylint: disable=bare-except  # p
     dask = "Unavailable"  # pylint: disable=invalid-name  # pragma: no cover
 
 from collections import OrderedDict
+from contextlib import nullcontext
 
 import numpy as np
 import pytest
@@ -87,7 +88,7 @@ def test__expand_n_nested_random_indices(indices, expected_shapes):
 
 
 @pytest.mark.parametrize(
-    "objects, blocks, n_iteration, exclude_dims, circular, expected_shape",
+    "objects, blocks, n_iteration, exclude_dims, circular, expected_shape, ignore_warning",
     [
         (
             [xr.DataArray(np.random.rand(10, 5), dims=["dim1", "dim2"])],
@@ -96,6 +97,7 @@ def test__expand_n_nested_random_indices(indices, expected_shapes):
             None,
             True,
             (10, 5, 3),
+            False,
         ),
         (
             [xr.DataArray(np.random.rand(10, 5, 7), dims=["dim1", "dim2", "dim3"])],
@@ -104,6 +106,7 @@ def test__expand_n_nested_random_indices(indices, expected_shapes):
             [["dim1"]],
             True,
             (10, 5, 7, 3),
+            True,
         ),
         # Test excluding 2 dims
         (
@@ -113,6 +116,7 @@ def test__expand_n_nested_random_indices(indices, expected_shapes):
             [["dim1", "dim4"]],
             True,
             (10, 5, 5, 7, 3),
+            True,
         ),
         (
             [
@@ -124,6 +128,7 @@ def test__expand_n_nested_random_indices(indices, expected_shapes):
             None,
             False,
             (10, 5, 3),
+            False,
         ),
         (
             [
@@ -135,19 +140,21 @@ def test__expand_n_nested_random_indices(indices, expected_shapes):
             None,
             True,
             (10, 5, 3),
+            False,
         ),
     ],
 )
-def test__block_bootstrap(objects, blocks, n_iteration, exclude_dims, circular, expected_shape):
+def test__block_bootstrap(objects, blocks, n_iteration, exclude_dims, circular, expected_shape, ignore_warning):
     """Test _block_bootstrap works as expected"""
-    result = _block_bootstrap(
-        objects,
-        blocks=blocks,
-        n_iteration=n_iteration,
-        sizes=_get_block_sizes(objects, blocks),
-        exclude_dims=exclude_dims,
-        circular=circular,
-    )
+    with pytest.warns(UserWarning, match="block_size=1") if ignore_warning else nullcontext():
+        result = _block_bootstrap(
+            objects,
+            blocks=blocks,
+            n_iteration=n_iteration,
+            sizes=_get_block_sizes(objects, blocks),
+            exclude_dims=exclude_dims,
+            circular=circular,
+        )
     for res in result:
         if isinstance(res, xr.Dataset):
             for var in res.data_vars:
