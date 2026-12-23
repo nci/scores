@@ -86,8 +86,10 @@ def _reduce_dims(
                     )
                     raise error_msg
             else:
-                dp = _pressure_level_thickness(_data[pressure_level_name].values, constants)
-                vertical_weights = dp / np.sum(dp)
+                vertical_weights = _pressure_level_thickness(_data[pressure_level_name].values, constants)
+
+            # normalise the weights
+            vertical_weights = vertical_weights / np.sum(vertical_weights)
 
             dp_x = xr.DataArray(vertical_weights, dims=(pressure_level_name))
             _data = (dp_x * _data).sum(dim=pressure_level_name)
