@@ -25,26 +25,25 @@ For a list of all changes in this release, see the [full changelog](https://gith
 - The previous implementation of isotonic regression did not always output correct regression values when the observation array had an `int` dtype. See [PR #1153](https://github.com/nci/scores/pull/1155).
 - The previous implementation of isotonic regression did not correctly handle the case when the solver of a singleton is not the value of the singleton. See [PR #1156](https://github.com/nci/scores/pull/1156).
 - If presented with `fcst` and `obs` with no events in either, FSS will now calculate NaNs rather than 0. See PR [#1172](https://github.com/nci/scores/pull/1172).
-- `scores.processing.block_bootstrap` could in some cases modify dimension names in-place on the input arrays. This no longer occurs. See PR [1178](https://github.com/nci/scores/pull/1178).
+- `scores.processing.block_bootstrap` could in some cases modify dimension names in-place on the input arrays. This no longer occurs. See PR [#1178](https://github.com/nci/scores/pull/1178).
 - `scores.continuous.correlation.spearmanr` could produce incorrect results if there were mismatching NaN values across the fcst and obs arrays. This no longer occurs. See PR [#1180](https://github.com/nci/scores/pull/1180).
 
 ### Documentation
 
 - Various fixes to API documentation renderings. See PRs [#1142](https://github.com/nci/scores/pull/1142), [#1148](https://github.com/nci/scores/pull/1148) and [#1161](https://github.com/nci/scores/pull/1161)
-
 - Add custom 404 page. See [PR #1136](https://github.com/nci/scores/pull/1136)
 
 ### Internal Changes
 
 - `nse`, `kge` and `pbias` have been internally refactored and now reside in `hydro_impl.py`. See [PR #1157](https://github.com/nci/scores/pull/1157)
-- CRPS was refactored internally (no tests changed). This refactor is a step towards towards adding the energy score (ES) and variogram score (VS) for ensembles. See PR [1162](https://github.com/nci/scores/pull/1162).
-- The version of 'ty' was pinned to improve consistency between developers and CI/CD. See PR [1164](https://github.com/nci/scores/pull/1164).
+- CRPS was refactored internally (no tests changed). This refactor is a step towards towards adding the energy score (ES) and variogram score (VS) for ensembles. See PR [#1162](https://github.com/nci/scores/pull/1162).
+- The version of 'ty' was pinned to improve consistency between developers and CI/CD. See PR [#1164](https://github.com/nci/scores/pull/1164).
 - Various additional `ty` checks were included. See PR [#1117](https://github.com/nci/scores/pull/1117).
-- Python 3.15 is now included in the test matrix. See PR [1168](https://github.com/nci/scores/pull/1168).
+- Python 3.15 is now included in the test matrix. See PR [#1168](https://github.com/nci/scores/pull/1168).
 
 ### Contributors to this Release
 
-John Sides* ([@jseiden12](https://github.com/jseiden12)), Robert J. Taggart ([@rob-taggart](https://github.com/rob-taggart)), Nicholas Loveday ([@nicholasloveday](https://github.com/nicholasloveday)), Tennessee Leeuwenburg ([@tennlee](https://github.com/tennlee)), Oisín M. Morrison ([@Oisin-M](https://github.com/Oisin-M)), Thomas C. Pagano ([@thomaspagano](https://github.com/thomaspagano)), Maree Carroll ([@mareecarroll](https://github.com/mareecarroll)), John Sharples ([@John-Sharples](https://github.com/John-Sharples) and Stephanie Chong ([@Steph-Chong](https://github.com/Steph-Chong))
+John Sides* ([@jseiden12](https://github.com/jseiden12)), Robert J. Taggart ([@rob-taggart](https://github.com/rob-taggart)), Nicholas Loveday ([@nicholasloveday](https://github.com/nicholasloveday)), Tennessee Leeuwenburg ([@tennlee](https://github.com/tennlee)), Oisín M. Morrison ([@Oisin-M](https://github.com/Oisin-M)), Thomas C. Pagano ([@thomaspagano](https://github.com/thomaspagano)), Maree Carroll ([@mareecarroll](https://github.com/mareecarroll)), John Sharples ([@John-Sharples](https://github.com/John-Sharples)) and Stephanie Chong ([@Steph-Chong](https://github.com/Steph-Chong))
 
 
 \* indicates that this release contains their first contribution to `scores`.
