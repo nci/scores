@@ -37,7 +37,7 @@ For a list of all changes in this release, see the [full changelog](https://gith
 
 - `nse`, `kge` and `pbias` have been internally refactored and now reside in `hydro_impl.py`. See [PR #1157](https://github.com/nci/scores/pull/1157)
 - CRPS was refactored internally (no tests changed). This refactor is a step towards towards adding the energy score (ES) and variogram score (VS) for ensembles. See PR [#1162](https://github.com/nci/scores/pull/1162).
-- The version of 'ty' was pinned to improve consistency between developers and CI/CD. See PR [#1164](https://github.com/nci/scores/pull/1164).
+- The version of `ty` was pinned to improve consistency between developers and CI/CD. See PR [#1164](https://github.com/nci/scores/pull/1164).
 - Various additional `ty` checks were included. See PR [#1117](https://github.com/nci/scores/pull/1117).
 - Python 3.15 is now included in the test matrix. See PR [#1168](https://github.com/nci/scores/pull/1168).
 
