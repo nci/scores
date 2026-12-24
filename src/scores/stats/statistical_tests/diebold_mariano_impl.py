@@ -39,6 +39,30 @@ def diebold_mariano(  # pylint: disable=R0914
     details see :py:func:`~scores.stats.statistical_tests.diebold_mariano_impl._dm_test_statistic`
     (note: this is a private function and cannot be imported via the public API).
 
+    Let :math:`d_1, \\ldots, d_n` be the score differences in one timeseries, with NaNs
+    removed. Let :math:`\\bar{d}` be their mean and let
+
+    .. math::
+        \\hat{\\gamma}(k) = \\frac{1}{n} \\sum_{t=k+1}^{n} (d_t - \\bar{d})(d_{t-k} - \\bar{d})
+
+    be their empirical autocovariance at lag :math:`k`. The "HG" test statistic is
+
+    .. math::
+        S_{\\text{HG}} = \\frac{\\bar{d}}
+        {\\sqrt{\\frac{1}{n} \\left(C(0) + 2 \\sum_{k=1}^{n-1} C(k)\\right)}},
+        \\quad \\text{where } C(k) = \\sigma^2 \\exp\\left(-\\frac{3k}{\\theta}\\right).
+
+    The positive parameters :math:`\\sigma` and :math:`\\theta` are fitted by least squares
+    to :math:`\\hat{\\gamma}(k)` for :math:`k = 0, \\ldots, m - 1`, where
+    :math:`m = \\max(\\lfloor (n - 1) / 2 \\rfloor, h)`. The "HLN" test statistic is
+
+    .. math::
+        S_{\\text{HLN}} = \\sqrt{\\frac{n + 1 - 2h + h(h - 1) / n}{n}} \\;
+        \\frac{\\bar{d}}
+        {\\sqrt{\\frac{1}{n} \\left(\\hat{\\gamma}(0) + 2 \\sum_{k=1}^{h-1} \\hat{\\gamma}(k)\\right)}},
+
+    which is NaN if the sum in brackets is not positive.
+
     Prior to any calculations, NaNs are removed from each timeseries. If there are NaNs
     in ``da_timeseries`` then a warning will occur. This is because NaNs may impact the
     autocovariance calculation.
@@ -270,6 +294,9 @@ def diebold_mariano_1d(
     estimates for the spectral density contribution to the test statistic. For further
     details see :py:func:`~scores.stats.statistical_tests.diebold_mariano_impl._dm_test_statistic`
     (note: this is a private function and cannot be imported via the public API).
+
+    The equations for both methods are given in
+    :py:func:`~scores.stats.statistical_tests.diebold_mariano`.
 
     Prior to any calculations, NaNs are removed from the timeseries. If there are NaNs
     in ``timeseries`` then a warning will occur. This is because NaNs may impact the
