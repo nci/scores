@@ -440,3 +440,163 @@ def test_block_bootstrap_dask(monkeypatch, objects, blocks, n_iteration, exclude
         result = result.compute()
         for var in result.data_vars:
             assert isinstance(result[var].data, np.ndarray)
+
+
+@pytest.mark.parametrize("ordering", ["dask-first", "numpy-first", "mixed-dataset", "all-numpy", "all-dask"])
+def test_block_bootstrap_mixed_backends(monkeypatch, ordering):
+    """Batch by actual Dask chunks, regardless of list or dataset ordering."""
+    if dask == "Unavailable":  # pragma: no cover
+        pytest.skip("Dask unavailable")
+    data = xr.DataArray(
+        np.arange(24 * 10, dtype=np.float64).reshape(24, 10),
+        dims=["time", "lat"],
+        coords={"time": np.arange(24)},
+    )
+    lazy = data.chunk({"time": -1, "lat": 5})
+    eager = data + 1000
+    if ordering == "mixed-dataset":
+        objects = xr.Dataset({"eager": eager, "lazy": lazy})
+    elif ordering == "dask-first":
+        objects = [lazy, eager]
+    elif ordering == "numpy-first":
+        objects = [eager, lazy]
+    elif ordering == "all-numpy":
+        objects = [data, eager]
+    else:
+        objects = [lazy, eager.chunk({"time": -1, "lat": 5})]
+
+    # The largest Dask chunk contains 24 * 5 float64 values (960 bytes).
+    monkeypatch.setattr(block_bootstrap_module, "MAX_BATCH_SIZE_MB", 1920 / (1024**2))
+    real_bootstrap = block_bootstrap_module._block_bootstrap
+    batches = []
+
+    def tracked_bootstrap(*args, **kwargs):
+        batches.append(kwargs["n_iteration"])
+        return real_bootstrap(*args, **kwargs)
+
+    monkeypatch.setattr(block_bootstrap_module, "_block_bootstrap", tracked_bootstrap)
+    # Build the eager oracle with identical iteration batching: batching changes
+    # random draw shapes, so a single eager call is not an exact seeded oracle.
+    expected_batches = [5] if ordering == "all-numpy" else [2, 2, 1]
+    random_state = np.random.get_state()
+    try:
+        np.random.seed(112)
+        actual = block_bootstrap(objects, blocks={"time": 3}, n_iteration=5)
+        assert batches == expected_batches
+        np.random.seed(112)
+        reference = []
+        for batch in expected_batches:
+            reference.append(
+                real_bootstrap(
+                    [data, eager],
+                    blocks={"time": 3},
+                    n_iteration=batch,
+                    sizes=_get_block_sizes([data, eager], {"time": 3}),
+                )
+            )
+    finally:
+        np.random.set_state(random_state)
+    first, second = [
+        xr.concat(parts, dim="iteration", coords="minimal", compat="override") for parts in zip(*reference)
+    ]
+    if ordering == "mixed-dataset":
+        assert isinstance(actual["lazy"].data, dask.array.Array)
+        xr.testing.assert_identical(actual["lazy"].compute(), first.rename("lazy"))
+        xr.testing.assert_identical(actual["eager"].compute(), second.rename("eager"))
+    else:
+        if ordering == "numpy-first":
+            actual = actual[::-1]
+        if ordering != "all-numpy":
+            assert isinstance(actual[0].data, dask.array.Array)
+        xr.testing.assert_identical(actual[0].compute(), first)
+        xr.testing.assert_identical(actual[1].compute(), second)
+
+
+def test_block_bootstrap_batches_largest_dask_variable(monkeypatch):
+    """The largest Dask variable controls the batch, not larger eager variables."""
+    if dask == "Unavailable":  # pragma: no cover
+        pytest.skip("Dask unavailable")
+    small = xr.DataArray(np.ones((24, 3)), dims=["time", "x"]).chunk({"time": -1})
+    large = xr.DataArray(np.ones((24, 5)), dims=["time", "y"]).chunk({"time": -1})
+    eager = xr.DataArray(np.ones((24, 100)), dims=["time", "z"])
+    dataset = xr.Dataset({"small": small, "eager": eager, "large": large})
+    monkeypatch.setattr(block_bootstrap_module, "MAX_BATCH_SIZE_MB", 1920 / (1024**2))
+    real_bootstrap = block_bootstrap_module._block_bootstrap
+    batches = []
+
+    def tracked_bootstrap(*args, **kwargs):
+        batches.append(kwargs["n_iteration"])
+        return real_bootstrap(*args, **kwargs)
+
+    monkeypatch.setattr(block_bootstrap_module, "_block_bootstrap", tracked_bootstrap)
+    result = block_bootstrap(dataset, blocks={"time": 3}, n_iteration=5)
+    assert batches == [2, 2, 1]
+    assert result.sizes["iteration"] == 5
+    for name in ["small", "large"]:
+        assert isinstance(result[name].data, dask.array.Array)
+    for name in dataset.data_vars:
+        assert (result[name].compute() == 1).all()
+
+
+@pytest.mark.parametrize("case", ["zero-sized-chunk", "coordinate-named-ds", "inconsistent-variable-chunks"])
+def test_block_bootstrap_chunk_size_edge_cases(case):
+    """Only chunk metadata is needed, even when Dataset.chunks cannot be read."""
+    if dask == "Unavailable":  # pragma: no cover
+        pytest.skip("Dask unavailable")
+    if case == "zero-sized-chunk":
+        obj = xr.DataArray(np.empty((6, 0)), dims=["time", "lat"]).chunk()
+    elif case == "coordinate-named-ds":
+        obj = xr.DataArray(np.ones((6, 2)), dims=["time", "lat"], coords={"ds": ("time", np.arange(6))}).chunk()
+    else:
+        data = xr.DataArray(np.ones((6, 2)), dims=["time", "lat"])
+        obj = xr.Dataset({"a": data.chunk(), "b": data.chunk({"lat": 1})})
+    result = block_bootstrap(obj, blocks={"time": 2}, n_iteration=3)
+    result = result.compute()
+    assert result.sizes["iteration"] == 3
+    if case == "zero-sized-chunk":
+        assert result.sizes["lat"] == 0
+    elif isinstance(result, xr.DataArray):
+        assert (result == 1).all()
+    else:
+        for name in result.data_vars:
+            assert (result[name] == 1).all()
+
+
+@pytest.mark.parametrize("ordering", ["integer-first", "fraction-first"])
+@pytest.mark.parametrize("keep_attrs", [True, False])
+@pytest.mark.parametrize("backend", ["mixed", "dask"])
+def test_block_bootstrap_dataset_per_variable_dtypes(ordering, keep_attrs, backend):
+    """Lazy metadata must match each variable, including in later reductions."""
+    if dask == "Unavailable":  # pragma: no cover
+        pytest.skip("Dask unavailable")
+    integer = xr.DataArray(
+        np.arange(24, dtype=np.int8).reshape(6, 4),
+        dims=["time", "x"],
+        attrs={"units": "count"},
+    )
+    fraction = (integer.astype(np.float64) + 0.25).assign_attrs(units="fraction")
+    variables = {"integer": integer, "fraction": fraction}
+    if ordering == "fraction-first":
+        variables = dict(reversed(list(variables.items())))
+    eager = xr.Dataset(
+        variables,
+        coords={"time": np.arange(6), "unattached": ("z", ["a", "b"]), "scalar": 3},
+        attrs={"description": "dtype regression"},
+    )
+    mixed = eager.copy()
+    mixed["fraction"] = mixed.fraction.chunk({"time": -1, "x": 2})
+    if backend == "dask":
+        mixed["integer"] = mixed.integer.chunk({"time": -1, "x": 2})
+    random_state = np.random.get_state()
+    try:
+        with xr.set_options(keep_attrs=keep_attrs):
+            np.random.seed(52)
+            result = block_bootstrap(mixed, blocks={"time": 2}, n_iteration=5)
+            np.random.seed(52)
+            reference = block_bootstrap(eager, blocks={"time": 2}, n_iteration=5)
+            for name in eager.data_vars:
+                assert result[name].dtype == reference[name].dtype
+                xr.testing.assert_identical(result[name].sum().compute(), reference[name].sum())
+            xr.testing.assert_identical(result.compute(), reference)
+    finally:
+        np.random.set_state(random_state)
