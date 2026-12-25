@@ -554,6 +554,14 @@ def test_anomaly_correlation_coefficient_centred(reduce_dims, preserve_dims, wei
         ([1, 1, 1], [1, 2, 3], [0, 0, 0], [1, 1, 1], np.nan),
         # Constant observed anomalies have zero variance after centring, so ACC is undefined.
         ([1, 2, 3], [1, 1, 1], [0, 0, 0], [1, 1, 1], np.nan),
+        # A constant anomaly that is not exactly representable in binary
+        # floating point is still constant: the rounded mean must not leave
+        # identical residuals that look like a perfect correlation.
+        ([0.1, 0.1, 0.1], [0.1, 0.1, 0.1], [0, 0, 0], [1, 1, 1], np.nan),
+        ([0.1, 0.1, 0.1], [1, 2, 3], [0, 0, 0], [1, 1, 1], np.nan),
+        # Constancy is judged over positively weighted points only, so a
+        # zero-weight outlier does not make a constant field defined.
+        ([0.1, 0.1, 0.1, 999], [1, 2, 3, 4], [0, 0, 0, 0], [1, 1, 1, 0], np.nan),
         # All forecasts are missing, leaving no valid pairs for the centred means.
         ([np.nan, np.nan], [1, 2], [0, 0], [1, 1], np.nan),
         # The only valid pair has zero weight, leaving the centred means undefined.
