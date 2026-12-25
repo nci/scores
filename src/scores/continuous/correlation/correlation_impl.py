@@ -186,7 +186,19 @@ def anomaly_correlation_coefficient(
     ):
         raise ValueError("At least one dimension must be reduced for every data variable when calculating ACC.")
 
+    constant_anomaly = None
     if centred:
+        # A constant anomaly field has zero centred magnitude, but subtracting
+        # a rounded mean can leave identical nonzero residuals (for example,
+        # 0.1 repeated three times). Detect exact constancy over the valid,
+        # positively weighted points so those groups return NaN as documented,
+        # without applying a tolerance to genuinely small variations.
+        def _is_constant(anomaly):
+            values = anomaly if weights is None else anomaly.where(weights > 0)
+            reduce = [dim for dim in dims_to_reduce if dim in values.dims]
+            return values.min(dim=reduce) == values.max(dim=reduce)
+
+        constant_anomaly = _is_constant(fcst_anomaly) | _is_constant(obs_anomaly)
         fcst_anomaly = fcst_anomaly - aggregate(fcst_anomaly, reduce_dims=dims_to_reduce, weights=weights)
         obs_anomaly = obs_anomaly - aggregate(obs_anomaly, reduce_dims=dims_to_reduce, weights=weights)
 
@@ -194,6 +206,8 @@ def anomaly_correlation_coefficient(
     fcst_magnitude = aggregate(fcst_anomaly**2, reduce_dims=dims_to_reduce, weights=weights, method="sum") ** 0.5
     obs_magnitude = aggregate(obs_anomaly**2, reduce_dims=dims_to_reduce, weights=weights, method="sum") ** 0.5
     denominator = fcst_magnitude * obs_magnitude
+    if constant_anomaly is not None:
+        denominator = denominator.where(~constant_anomaly)
 
     return numerator / denominator.where(denominator > 0)
 
