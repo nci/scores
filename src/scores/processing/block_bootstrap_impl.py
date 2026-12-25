@@ -261,13 +261,13 @@ def _block_bootstrap(  # pylint: disable=too-many-locals
     result = []
     for obj, ind, core_dims in zip(array_list, indices, input_core_dims):
         if isinstance(obj, xr.Dataset):
-            # Assume all variables have the same dtype
+            # The common case uses one dtype for the whole dataset.
             output_dtype = obj[list(obj.data_vars)[0]].dtype
         else:
             output_dtype = obj.dtype
 
-        result.append(
-            xr.apply_ufunc(
+        def bootstrap_obj(obj, dtype):
+            return xr.apply_ufunc(
                 _bootstrap,
                 obj,
                 kwargs={"indices": [ind]},
@@ -275,9 +275,20 @@ def _block_bootstrap(  # pylint: disable=too-many-locals
                 output_core_dims=[core_dims + ["iteration"]],
                 dask="parallelized",
                 dask_gufunc_kwargs={"output_sizes": {"iteration": n_iteration}},
-                output_dtypes=[output_dtype],
+                output_dtypes=[dtype],
             )
-        )
+
+        if isinstance(obj, xr.Dataset) and any(
+            da.chunks is not None and da.dtype != output_dtype for da in obj.data_vars.values()
+        ):
+            # Dask uses output_dtypes as task metadata. Applying one dtype to
+            # every variable can silently corrupt downstream lazy reductions.
+            # Bootstrap each variable with its own dtype and restore coordinates
+            # without data variables, which Dataset.map otherwise drops.
+            res = obj.map(lambda da: bootstrap_obj(da, da.dtype)).assign_coords(obj.coords)
+        else:
+            res = bootstrap_obj(obj, output_dtype)
+        result.append(res)
 
     # Rename excluded dimensions
     return tuple(res.rename(rename) for res, rename in zip(result, renames))
@@ -489,28 +500,28 @@ def block_bootstrap(
     # number of iterations.
     def _max_chunk_size_mb(ds):
         """
-        Get the max chunk size in a dataset
+        Get the max chunk size in an array or dataset, ignoring eager variables.
         """
-        ds = ds if isinstance(ds, xr.Dataset) else ds.to_dataset(name="ds")
+        arrays = ds.data_vars.values() if isinstance(ds, xr.Dataset) else (ds,)
 
         chunks = []
-        for var in ds.data_vars:
-            da = ds[var]
+        for da in arrays:
             chunk = da.chunks
-            itemsize = da.data.itemsize
-            size_of_chunk = itemsize * np.prod([np.max(x) for x in chunk]) / (1024**2)
+            if chunk is None:
+                continue
+            size_of_chunk = da.dtype.itemsize * math.prod(max(x) for x in chunk) / (1024**2)
             chunks.append(size_of_chunk)
-        return max(chunks)
+        return max(chunks, default=0)
 
     if not isinstance(array_list, List):
         array_list = [array_list]
     sizes = _get_block_sizes(array_list, blocks)
 
     # Choose iteration blocks to limit chunk size on dask arrays
-    if array_list[0].chunks:  # Note: This is a way to check if the array is backed by a dask.array
-        # without loading data into memory.
-        # See https://docs.xarray.dev/en/stable/generated/xarray.DataArray.chunks.html
-        ds_max_chunk_size_mb = max(_max_chunk_size_mb(obj) for obj in array_list)
+    # Inspect every input without loading any data into memory. A zero maximum
+    # means there is no positive-sized Dask chunk to constrain the batch size.
+    ds_max_chunk_size_mb = max(_max_chunk_size_mb(obj) for obj in array_list)
+    if ds_max_chunk_size_mb > 0:
         blocksize = int(MAX_BATCH_SIZE_MB / ds_max_chunk_size_mb)
         blocksize = min(blocksize, n_iteration)
         blocksize = max(blocksize, 1)
