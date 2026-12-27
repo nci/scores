@@ -301,6 +301,22 @@ def test_brier_score_for_ensemble(
     xr.testing.assert_allclose(result, expected)
 
 
+@pytest.mark.parametrize("thresholds", [1, [1], [0, 1, 3]])
+@pytest.mark.parametrize("preserve_dims", [None, "all"])
+@pytest.mark.parametrize("as_dataset", [False, True])
+def test_brier_score_for_ensemble_threshold_dim(thresholds, preserve_dims, as_dataset):
+    """Tests that threshold_dim only changes the name of the threshold dimension."""
+    fcst, obs = btd.DA_FCST_ENS, btd.DA_OBS_ENS
+    if as_dataset:
+        fcst, obs = xr.Dataset({"a": fcst}), xr.Dataset({"a": obs})
+
+    default = brier_score_for_ensemble(fcst, obs, "ens_member", thresholds, preserve_dims=preserve_dims)
+    result = brier_score_for_ensemble(
+        fcst, obs, "ens_member", thresholds, preserve_dims=preserve_dims, threshold_dim="level"
+    )
+    xr.testing.assert_identical(result, default.rename({"threshold": "level"}))
+
+
 def test_brier_score_for_ensemble_raises():
     """
     Tests that the brier_score_for_ensemble function raises the correct errors.
