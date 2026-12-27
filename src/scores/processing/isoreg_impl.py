@@ -48,6 +48,27 @@ def isotonic_fit(  # pylint: disable=too-many-locals, too-many-arguments
     to a non-decreasing monotonicity constraint, using the pool adjacent violators (PAV)
     algorithm.
 
+    For the mean functional (``functional="mean"``), after sorting the observations by
+    ascending forecast value, the fitted values are the solution to the weighted
+    isotonic regression problem
+
+    .. math::
+
+        \\min_{m_1, \\ldots, m_n} \\sum_{i=1}^{n} w_i \\left(y_i - m_i\\right)^2
+        \\quad \\text{subject to} \\quad m_1 \\leq m_2 \\leq \\cdots \\leq m_n
+
+    where
+        - :math:`y_i` is the :math:`i`-th observation, in order of ascending forecast,
+        - :math:`m_i` is the corresponding fitted (regression) value,
+        - :math:`w_i` is the weight of the :math:`i`-th forecast-observation pair
+          (:math:`w_i = 1` for all :math:`i` if ``weight`` is ``None``), and
+        - :math:`n` is the number of forecast-observation pairs remaining after pairs
+          containing NaNs are removed.
+
+    For the quantile functional or a user-supplied ``solver``, the squared-error loss
+    above is replaced by the corresponding functional, while the non-decreasing
+    constraint on the fitted values is unchanged.
+
     An example of a solver function of one variable is obs -> np.mean(obs)
     An example of a solver function of two variables is (obs, weight) -> np.average(obs, weights=weight).
 
