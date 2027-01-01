@@ -283,6 +283,8 @@ def brier_score_for_ensemble(
     total_member_count = fcst.notnull().sum(dim=ensemble_member_dim)
 
     binary_obs = binary_discretise(obs, event_thresholds, event_threshold_operator)
+    # binary_discretise always names the new dimension "threshold"
+    binary_obs = binary_obs.rename({"threshold": threshold_dim})
 
     result = (member_event_count / total_member_count - binary_obs) ** 2
     if fair_correction:
