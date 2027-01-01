@@ -63,6 +63,8 @@ def diebold_mariano(  # pylint: disable=R0914
 
     which is NaN if the sum in brackets is not positive.
 
+    For valid inputs, both methods return NaN when all retained score differences are zero.
+
     Prior to any calculations, NaNs are removed from each timeseries. If there are NaNs
     in ``da_timeseries`` then a warning will occur. This is because NaNs may impact the
     autocovariance calculation.
